@@ -1,5 +1,5 @@
-$token-dot-size: 0.75rem;
-$token-dot-overlap: 0.25rem;
+$token-dot-size: 2rem;
+$token-dot-overlap: 1.66rem;
 $positive-token-color: #3b82f6;
 $negative-token-color: #ef4444;
 $positive-button-color: #2563eb;
@@ -47,7 +47,7 @@ $negative-button-hover: #721c24;
 
   .mythic-space-main-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
     align-items: start;
     gap: 1rem;
   }
@@ -109,6 +109,10 @@ $negative-button-hover: #721c24;
   }
 
   .mythic-space-token-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
     min-width: 2rem;
     min-height: 2rem;
     padding: 0.25rem 0.5rem;
@@ -136,6 +140,13 @@ $negative-button-hover: #721c24;
     }
   }
 
+  .mythic-space-token-button-icon {
+    flex: 0 0 1rem;
+    width: 1rem;
+    height: 1rem;
+    object-fit: contain;
+  }
+
   .mythic-space-token-dots {
     display: flex;
     justify-content: center;
@@ -145,17 +156,18 @@ $negative-button-hover: #721c24;
     > button.mythic-space-token-dot {
       position: relative;
       z-index: 1;
-      display: block;
+      display: grid;
       flex: 0 0 $token-dot-size;
       min-width: 0;
       min-height: 0;
       width: $token-dot-size;
       height: $token-dot-size;
+      place-items: center;
       aspect-ratio: 1;
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      border: 1px solid var(--color-border-light-2, #999);
+      border: 2px solid var(--color-border-light-2, #999);
       border-radius: 50%;
       background: transparent;
       box-shadow: none;
@@ -164,7 +176,7 @@ $negative-button-hover: #721c24;
       cursor: pointer;
 
       &:focus-visible {
-        z-index: 2;
+        z-index: 4;
         outline: 2px solid currentColor;
         outline-offset: 2px;
       }
@@ -174,17 +186,34 @@ $negative-button-hover: #721c24;
         opacity: 1;
       }
 
+      .mythic-space-token-dot-icon {
+        display: block;
+        width: 65%;
+        height: 65%;
+        object-fit: contain;
+        filter: brightness(0) invert(1);
+        pointer-events: none;
+      }
+
       &.is-active {
         &.positive {
-          border-color: $positive-token-color;
+          // border-color: $positive-token-color;
           background: $positive-token-color;
         }
 
         &.negative {
-          border-color: $negative-token-color;
+          // border-color: $negative-token-color;
           background: $negative-token-color;
         }
       }
+    }
+
+    > button.mythic-space-token-dot:first-child {
+      z-index: 3;
+    }
+
+    > button.mythic-space-token-dot:nth-child(2) {
+      z-index: 2;
     }
 
     > button.mythic-space-token-dot + button.mythic-space-token-dot {

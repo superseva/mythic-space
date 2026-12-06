@@ -1,3 +1,5 @@
+import { CUSTOM_STATUS_MAP } from "./custom-status-map.js";
+
 const { BooleanField, NumberField, SchemaField } = foundry.data.fields;
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -21,14 +23,18 @@ const tokenField = () => new NumberField({
   initial: 0
 });
 
-const TOKEN_LABELS = {
-  AccurateMisfire: { positive: "Accurate", negative: "Misfire" },
-  "DodgeOff-Guard": { positive: "Dodge", negative: "Off-Guard" },
-  EmpoweredWeakened: { positive: "Empowered", negative: "Weakened" },
-  FleetImmobilized: { positive: "Fleet", negative: "Immobilized" },
-  FortifiedVulnerable: { positive: "Fortified", negative: "Vulnerable" },
-  OverwatchJammed: { positive: "Overwatch", negative: "Jammed" },
-  RegenBurn: { positive: "Regen", negative: "Burn" }
+const CUSTOM_STATUS_BY_ID = Object.fromEntries(
+  CUSTOM_STATUS_MAP.map(status => [status.id, status])
+);
+
+const TOKEN_STATUS_IDS = {
+  AccurateMisfire: { positive: "accurate", negative: "misfire" },
+  "DodgeOff-Guard": { positive: "dodge", negative: "off-guard" },
+  EmpoweredWeakened: { positive: "empowered", negative: "weakened" },
+  FleetImmobilized: { positive: "fleet", negative: "immobilized" },
+  FortifiedVulnerable: { positive: "fortified", negative: "vulnerable" },
+  OverwatchJammed: { positive: "overwatch", negative: "jammed" },
+  RegenBurn: { positive: "regen", negative: "burn" }
 };
 
 const ATTRIBUTE_ORDER = ["Physique", "Reflex", "Discipline", "Wits"];
@@ -133,16 +139,33 @@ export class CharacterSheet extends HandlebarsApplicationMixin(
     context.clearTokensDisabled = !context.editable
       || Object.values(this.actor.system.tokens).every(value => value === 0);
     context.stunDisabled = !context.editable || this.actor.system.tokens.stunned >= 3;
+    const stunStatus = CUSTOM_STATUS_BY_ID.stunned;
+    context.stunStatus = {
+      ...stunStatus,
+      tooltip: stunStatus.description || stunStatus.name
+    };
     context.stunCircles = Array.from(
       { length: this.actor.system.tokens.stunned },
-      () => ({ active: true, disabled: !context.editable })
+      () => ({
+        active: true,
+        disabled: !context.editable,
+        img: stunStatus.img
+      })
     );
-    context.tokenRows = Object.entries(TOKEN_LABELS).map(([name, labels]) => {
+    context.tokenRows = Object.entries(TOKEN_STATUS_IDS).map(([name, statusIds]) => {
       const value = this.actor.system.tokens[name];
+      const positiveStatus = CUSTOM_STATUS_BY_ID[statusIds.positive];
+      const negativeStatus = CUSTOM_STATUS_BY_ID[statusIds.negative];
       return {
         name,
-        positiveLabel: labels.positive,
-        negativeLabel: labels.negative,
+        positiveStatus: {
+          ...positiveStatus,
+          tooltip: positiveStatus.description || positiveStatus.name
+        },
+        negativeStatus: {
+          ...negativeStatus,
+          tooltip: negativeStatus.description || negativeStatus.name
+        },
         value,
         positiveDisabled: !context.editable || value >= 3,
         negativeDisabled: !context.editable || value <= -3,
@@ -152,7 +175,8 @@ export class CharacterSheet extends HandlebarsApplicationMixin(
           () => ({
             active: true,
             disabled: !context.editable,
-            spendLabel: value > 0 ? labels.positive : labels.negative
+            spendLabel: value > 0 ? positiveStatus.name : negativeStatus.name,
+            img: value > 0 ? positiveStatus.img : negativeStatus.img
           })
         )
       };
