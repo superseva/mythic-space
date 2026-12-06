@@ -1,69 +1,127 @@
 <section class="mythic-space-character-sheet">
-  <header>
-    <h1>
-      <input name="name" type="text" value="{{actor.name}}" aria-label="Character name"
-        {{#unless editable}}disabled{{/unless}}>
-    </h1>
+  <header class="mythic-space-sheet-header">
+    <input class="mythic-space-character-name" name="name" type="text" value="{{actor.name}}"
+      aria-label="Character name" {{#unless editable}}disabled{{/unless}}>
   </header>
 
-  <fieldset>
-    <legend>Attributes</legend>
-    {{#each system.attributes as |attribute name|}}
-      <div>
-        <label for="attribute-{{name}}-value">{{name}}</label>
-        <input id="attribute-{{name}}-value" name="system.attributes.{{name}}.value"
-          type="number" min="0" step="1" value="{{attribute.value}}"
-          {{#unless ../editable}}disabled{{/unless}}>
-        <label for="attribute-{{name}}-xp">{{name}} XP</label>
-        <input id="attribute-{{name}}-xp" name="system.attributes.{{name}}.xp"
-          type="number" min="0" step="1" value="{{attribute.xp}}"
-          {{#unless ../editable}}disabled{{/unless}}>
+  <div class="mythic-space-main-grid">
+    <fieldset class="mythic-space-panel">
+      <legend class="mythic-space-visually-hidden">Attributes</legend>
+      <div class="mythic-space-attribute-list">
+        {{#each attributeRows as |attribute|}}
+          <div class="mythic-space-attribute-row">
+            <button type="button" class="mythic-space-attribute-name" data-action="rollAttribute"
+              data-attribute="{{attribute.name}}" aria-label="Roll {{attribute.name}}">
+              {{attribute.name}}
+            </button>
+            <input id="attribute-{{attribute.name}}-value" class="mythic-space-attribute-value"
+              name="system.attributes.{{attribute.name}}.value" type="number" step="1"
+              value="{{attribute.value}}" aria-label="{{attribute.name}} value"
+              {{#unless ../editable}}disabled{{/unless}}>
+            <label class="mythic-space-attribute-xp-label" for="attribute-{{attribute.name}}-xp">XP</label>
+            <input id="attribute-{{attribute.name}}-xp" class="mythic-space-attribute-xp"
+              name="system.attributes.{{attribute.name}}.xp" type="number" min="0" step="1"
+              value="{{attribute.xp}}" {{#unless ../editable}}disabled{{/unless}}>
+          </div>
+        {{/each}}
       </div>
-    {{/each}}
-  </fieldset>
+    </fieldset>
 
-  <fieldset>
-    <legend>Condition</legend>
-    <label>
-      <input name="system.shaken" type="checkbox" value="true"
-        {{#if system.shaken}}checked{{/if}} {{#unless editable}}disabled{{/unless}}>
-      Shaken
-    </label>
-    <label>
-      <input name="system.wounded" type="checkbox" value="true"
-        {{#if system.wounded}}checked{{/if}} {{#unless editable}}disabled{{/unless}}>
-      Wounded
-    </label>
-    <label for="stress-current">Stress</label>
-    <input id="stress-current" name="system.stress.current" type="number" min="0" step="1"
-      value="{{system.stress.current}}" {{#unless editable}}disabled{{/unless}}>
-    <label for="supplies-current">Supplies</label>
-    <input id="supplies-current" name="system.supplies.current" type="number" min="0" step="1"
-      value="{{system.supplies.current}}" {{#unless editable}}disabled{{/unless}}>
-  </fieldset>
-
-  <fieldset>
-    <legend>Tokens</legend>
-    <div class="mythic-space-token-list">
-      {{#each tokenRows as |token|}}
-        <div class="mythic-space-token-row" role="group"
-          aria-label="{{token.positiveLabel}} / {{token.negativeLabel}}: {{token.value}}">
-          <button type="button" class="mythic-space-token-button" data-action="adjustToken"
-            data-token="{{token.name}}" data-delta="1" aria-label="Increase toward {{token.positiveLabel}}"
-            {{#if token.positiveDisabled}}disabled{{/if}}>{{token.positiveLabel}}</button>
-          <span class="mythic-space-token-dots">
-            {{#each token.circles as |circle|}}
-              <button type="button" class="mythic-space-token-dot {{#if circle.active}}is-active {{token.polarity}}{{/if}}"
-                data-action="spendToken" data-token="{{token.name}}"
-                aria-label="Spend one {{circle.spendLabel}} token"
-                {{#if circle.disabled}}disabled{{/if}}></button>
+    <fieldset class="mythic-space-panel">
+      <legend class="mythic-space-visually-hidden">Tokens</legend>
+      <div class="mythic-space-token-list">
+        {{#each tokenRows as |token|}}
+          <div class="mythic-space-token-row" role="group"
+            aria-label="{{token.positiveStatus.name}} / {{token.negativeStatus.name}}: {{token.value}}">
+            <button type="button" class="mythic-space-token-button positive" data-action="adjustToken"
+              data-token="{{token.name}}" data-delta="1" data-tooltip="{{token.positiveStatus.tooltip}}"
+              aria-label="Increase toward {{token.positiveStatus.name}}"
+              {{#if token.positiveDisabled}}disabled{{/if}}>
+              <img class="mythic-space-token-button-icon" src="{{token.positiveStatus.img}}" alt="" aria-hidden="true">
+              {{token.positiveStatus.name}}
+            </button>
+            <span class="mythic-space-token-dots">
+              {{#each token.circles as |circle|}}
+                <button type="button"
+                  class="mythic-space-token-dot {{#if circle.active}}is-active {{token.polarity}}{{/if}}"
+                  data-action="spendToken" data-token="{{token.name}}"
+                  aria-label="Spend one {{circle.spendLabel}} token"
+                  {{#if circle.disabled}}disabled{{/if}}>
+                  {{#if @first}}
+                    <img class="mythic-space-token-dot-icon" src="{{circle.img}}" alt="" aria-hidden="true">
+                  {{/if}}
+                </button>
+              {{/each}}
+            </span>
+            <button type="button" class="mythic-space-token-button negative" data-action="adjustToken"
+              data-token="{{token.name}}" data-delta="-1" data-tooltip="{{token.negativeStatus.tooltip}}"
+              aria-label="Decrease toward {{token.negativeStatus.name}}"
+              {{#if token.negativeDisabled}}disabled{{/if}}>
+              <img class="mythic-space-token-button-icon" src="{{token.negativeStatus.img}}" alt="" aria-hidden="true">
+              {{token.negativeStatus.name}}
+            </button>
+          </div>
+        {{/each}}
+        <div class="mythic-space-token-special-row">
+          <button type="button" class="mythic-space-token-button" data-action="clearTokens"
+            aria-label="Clear all character tokens" {{#if clearTokensDisabled}}disabled{{/if}}>
+            Clear Tokens
+          </button>
+          <span class="mythic-space-token-dots" role="group"
+            aria-label="Stun tokens: {{system.tokens.stunned}}">
+            {{#each stunCircles as |circle|}}
+              <button type="button"
+                class="mythic-space-token-dot {{#if circle.active}}is-active negative{{/if}}"
+                data-action="spendToken" data-token="stunned" aria-label="Spend one Stun token"
+                {{#if circle.disabled}}disabled{{/if}}>
+                {{#if @first}}
+                  <img class="mythic-space-token-dot-icon" src="{{circle.img}}" alt="" aria-hidden="true">
+                {{/if}}
+              </button>
             {{/each}}
           </span>
-          <button type="button" class="mythic-space-token-button" data-action="adjustToken"
-            data-token="{{token.name}}" data-delta="-1" aria-label="Decrease toward {{token.negativeLabel}}"
-            {{#if token.negativeDisabled}}disabled{{/if}}>{{token.negativeLabel}}</button>
+          <button type="button" class="mythic-space-token-button negative" data-action="addStun"
+            data-tooltip="{{stunStatus.tooltip}}" aria-label="Add one Stun token"
+            {{#if stunDisabled}}disabled{{/if}}>
+            <img class="mythic-space-token-button-icon" src="{{stunStatus.img}}" alt="" aria-hidden="true">
+            {{stunStatus.name}}
+          </button>
         </div>
-      {{/each}}
-    </div>
-  </fieldset>
+      </div>
+    </fieldset>
+  </div>
+
+  <div class="mythic-space-resource-dashboard">
+    {{#each resourceRows as |resource|}}
+      <div class="mythic-space-resource">
+        <div class="mythic-space-resource-controls">
+          <button type="button" class="mythic-space-resource-adjust" data-action="adjustResource"
+            data-resource="{{resource.name}}" data-delta="-1" aria-label="Decrease {{resource.label}}"
+            {{#if resource.decrementDisabled}}disabled{{/if}}>-</button>
+          <span class="mythic-space-resource-value" aria-label="{{resource.label}}: {{resource.current}}">
+            <i class="mythic-space-resource-icon fa-solid {{resource.icon}}" aria-hidden="true"></i>
+            <span class="mythic-space-resource-number">{{resource.current}}</span>
+          </span>
+          <button type="button" class="mythic-space-resource-adjust" data-action="adjustResource"
+            data-resource="{{resource.name}}" data-delta="1" aria-label="Increase {{resource.label}}"
+            {{#if resource.incrementDisabled}}disabled{{/if}}>+</button>
+        </div>
+        <span class="mythic-space-resource-label">{{resource.label}}</span>
+      </div>
+    {{/each}}
+
+    <fieldset class="mythic-space-conditions">
+      <legend class="mythic-space-visually-hidden">Conditions</legend>
+      <label>
+        <input name="system.shaken" type="checkbox" value="true"
+          {{#if system.shaken}}checked{{/if}} {{#unless editable}}disabled{{/unless}}>
+        Shaken
+      </label>
+      <label>
+        <input name="system.wounded" type="checkbox" value="true"
+          {{#if system.wounded}}checked{{/if}} {{#unless editable}}disabled{{/unless}}>
+        Wounded
+      </label>
+    </fieldset>
+  </div>
 </section>

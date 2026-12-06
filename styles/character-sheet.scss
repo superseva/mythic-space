@@ -1,22 +1,132 @@
-$token-dot-size: 0.75rem;
+$token-dot-size: 2rem;
+$token-dot-overlap: 1.33rem;
 $positive-token-color: #3b82f6;
 $negative-token-color: #ef4444;
+$positive-button-color: #2563eb;
+$positive-button-hover: #1d4ed8;
+$negative-button-color: #8b1e2d;
+$negative-button-hover: #721c24;
 
 .mythic-space.sheet.actor.character {
   .window-content {
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
+    color-scheme: dark;
+    color: #edf2f7;
+    background-color: #1a202c;
+    background-image: none;
   }
 }
 
 .mythic-space-character-sheet {
+  display: grid;
+  gap: 1rem;
+
+  fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .mythic-space-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+
+  .mythic-space-sheet-header {
+    margin: 0;
+  }
+
+  .mythic-space-character-name {
+    width: 100%;
+    font-size: 1.2rem;
+  }
+
+  input:not([type="checkbox"]) {
+    border-color: #4a5568;
+    background-color: #2d3748;
+    color: #edf2f7;
+  }
+
+  .mythic-space-main-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+    align-items: start;
+    gap: 1rem;
+  }
+
+  .mythic-space-attribute-list {
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  .mythic-space-attribute-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 4rem;
+    grid-template-areas:
+      "name value"
+      "xp-label xp";
+    align-items: center;
+    column-gap: 0.5rem;
+  }
+
+  .mythic-space-attribute-name {
+    grid-area: name;
+    justify-self: start;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 1.2rem;
+    font-weight: 700;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 2px;
+    }
+  }
+
+  .mythic-space-attribute-value {
+    grid-area: value;
+    width: 100%;
+    min-width: 0;
+    height: 3rem;
+    text-align: center;
+    font-size: 1.4rem;
+  }
+
+  .mythic-space-attribute-xp-label {
+    grid-area: xp-label;
+    justify-self: end;
+  }
+
+  .mythic-space-attribute-xp {
+    grid-area: xp;
+    width: 100%;
+    min-width: 0;
+    height: 1.6rem;
+    text-align: center;
+  }
+
   .mythic-space-token-list {
     display: grid;
     gap: 0.4rem;
   }
 
-  .mythic-space-token-row {
+  .mythic-space-token-row,
+  .mythic-space-token-special-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
@@ -24,28 +134,65 @@ $negative-token-color: #ef4444;
   }
 
   .mythic-space-token-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
     min-width: 2rem;
     min-height: 2rem;
     padding: 0.25rem 0.5rem;
+
+    &.positive {
+      border-color: $positive-button-color;
+      background-color: $positive-button-color;
+      color: #fff;
+
+      &:hover:not(:disabled) {
+        border-color: $positive-button-hover;
+        background-color: $positive-button-hover;
+      }
+    }
+
+    &.negative {
+      border-color: $negative-button-color;
+      background-color: $negative-button-color;
+      color: #fff;
+
+      &:hover:not(:disabled) {
+        border-color: $negative-button-hover;
+        background-color: $negative-button-hover;
+      }
+    }
+  }
+
+  .mythic-space-token-button-icon {
+    flex: 0 0 1rem;
+    width: 1rem;
+    height: 1rem;
+    object-fit: contain;
   }
 
   .mythic-space-token-dots {
     display: flex;
     justify-content: center;
-    gap: 0.35rem;
+    gap: 0;
+    width: $token-dot-size * 3 - $token-dot-overlap * 2;
 
     > button.mythic-space-token-dot {
-      display: block;
+      position: relative;
+      z-index: 1;
+      display: grid;
       flex: 0 0 $token-dot-size;
       min-width: 0;
       min-height: 0;
       width: $token-dot-size;
       height: $token-dot-size;
+      place-items: center;
       aspect-ratio: 1;
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      border: 1px solid var(--color-border-light-2, #999);
+      border: 2px solid var(--color-border-light-2, #999);
       border-radius: 50%;
       background: transparent;
       box-shadow: none;
@@ -54,6 +201,7 @@ $negative-token-color: #ef4444;
       cursor: pointer;
 
       &:focus-visible {
+        z-index: 4;
         outline: 2px solid currentColor;
         outline-offset: 2px;
       }
@@ -63,17 +211,119 @@ $negative-token-color: #ef4444;
         opacity: 1;
       }
 
+      .mythic-space-token-dot-icon {
+        display: block;
+        width: 65%;
+        height: 65%;
+        object-fit: contain;
+        filter: brightness(0) invert(1);
+        pointer-events: none;
+      }
+
       &.is-active {
         &.positive {
-          border-color: $positive-token-color;
+          // border-color: $positive-token-color;
           background: $positive-token-color;
         }
 
         &.negative {
-          border-color: $negative-token-color;
+          // border-color: $negative-token-color;
           background: $negative-token-color;
         }
       }
+    }
+
+    > button.mythic-space-token-dot:first-child {
+      z-index: 3;
+    }
+
+    > button.mythic-space-token-dot:nth-child(2) {
+      z-index: 2;
+    }
+
+    > button.mythic-space-token-dot + button.mythic-space-token-dot {
+      margin-left: -$token-dot-overlap;
+    }
+  }
+
+  .mythic-space-resource-dashboard {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .mythic-space-resource {
+    display: grid;
+    justify-items: center;
+    gap: 0.25rem;
+  }
+
+  .mythic-space-resource-controls {
+    display: grid;
+    grid-template-columns: 2rem minmax(2.5rem, 3.5rem) 2rem;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .mythic-space-resource-adjust {
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border-color: #4a5568;
+    background-color: #2d3748;
+    color: #edf2f7;
+  }
+
+  .mythic-space-conditions input[type="checkbox"] {
+    accent-color: #63b3ed;
+  }
+
+  .mythic-space-resource-value {
+    position: relative;
+    display: grid;
+    min-height: 3rem;
+    place-items: center;
+  }
+
+  .mythic-space-resource-icon {
+    position: absolute;
+    font-size: 2.5rem;
+    opacity: 0.25;
+    pointer-events: none;
+  }
+
+  .mythic-space-resource-number {
+    z-index: 1;
+    font-size: 1.4rem;
+    font-weight: 700;
+  }
+
+  .mythic-space-resource-label {
+    text-align: center;
+  }
+
+  .mythic-space-conditions {
+    display: grid;
+    align-content: center;
+    gap: 0.5rem;
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 1.1rem;
+    }
+  }
+
+  @media (max-width: 700px) {
+    .mythic-space-main-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .mythic-space-resource-dashboard {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 }
