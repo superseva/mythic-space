@@ -14,7 +14,7 @@
               {{attribute.name}}
             </label>
             <input id="attribute-{{attribute.name}}-value" class="mythic-space-attribute-value"
-              name="system.attributes.{{attribute.name}}.value" type="number" min="0" step="1"
+              name="system.attributes.{{attribute.name}}.value" type="number" step="1"
               value="{{attribute.value}}" {{#unless ../editable}}disabled{{/unless}}>
             <label class="mythic-space-attribute-xp-label" for="attribute-{{attribute.name}}-xp">XP</label>
             <input id="attribute-{{attribute.name}}-xp" class="mythic-space-attribute-xp"

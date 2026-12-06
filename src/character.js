@@ -2,7 +2,7 @@ const { BooleanField, NumberField, SchemaField } = foundry.data.fields;
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 
 const scoreField = () => new SchemaField({
-  value: new NumberField({ required: true, integer: true, min: 0, initial: 0 }),
+  value: new NumberField({ required: true, integer: true, initial: 0 }),
   xp: new NumberField({ required: true, integer: true, min: 0, initial: 0 })
 });
 
