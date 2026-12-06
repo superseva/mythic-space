@@ -31,6 +31,15 @@ const TOKEN_LABELS = {
   RegenBurn: { positive: "Regen", negative: "Burn" }
 };
 
+const ATTRIBUTE_ORDER = ["Physique", "Reflex", "Discipline", "Wits"];
+const RESOURCE_DEFINITIONS = [
+  { name: "shields", label: "Shields", icon: "fa-shield-halved" },
+  { name: "armor", label: "Armor", icon: "fa-shirt" },
+  { name: "stress", label: "Stress", icon: "fa-burst" },
+  { name: "supplies", label: "Supplies", icon: "fa-box" },
+  { name: "mp", label: "MP", icon: "fa-wand-magic-sparkles" }
+];
+
 export class CharacterData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     return {
@@ -42,11 +51,20 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
       }),
       shaken: new BooleanField({ required: true, initial: false }),
       wounded: new BooleanField({ required: true, initial: false }),
+      shields: new SchemaField({
+        current: counterField()
+      }),
+      armor: new SchemaField({
+        current: counterField()
+      }),
       stress: new SchemaField({
         current: counterField()
       }),
       supplies: new SchemaField({
         current: counterField(5)
+      }),
+      mp: new SchemaField({
+        current: counterField()
       }),
       tokens: new SchemaField({
         AccurateMisfire: tokenField(),
@@ -74,7 +92,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(
   static DEFAULT_OPTIONS = {
     classes: ["mythic-space", "sheet", "actor", "character"],
     tag: "form",
-    position: { width: 640, height: 720 },
+    position: { width: 760, height: 720 },
     form: {
       submitOnChange: true,
       closeOnSubmit: false
@@ -83,7 +101,8 @@ export class CharacterSheet extends HandlebarsApplicationMixin(
       adjustToken: this.adjustToken,
       spendToken: this.spendToken,
       clearTokens: this.clearTokens,
-      addStun: this.addStun
+      addStun: this.addStun,
+      adjustResource: this.adjustResource
     }
   };
 
@@ -97,6 +116,19 @@ export class CharacterSheet extends HandlebarsApplicationMixin(
     const context = await super._prepareContext(options);
     context.actor = this.actor;
     context.system = this.actor.system;
+    context.attributeRows = ATTRIBUTE_ORDER.map(name => ({
+      name,
+      ...this.actor.system.attributes[name]
+    }));
+    context.resourceRows = RESOURCE_DEFINITIONS.map(resource => {
+      const current = this.actor.system[resource.name].current;
+      return {
+        ...resource,
+        current,
+        decrementDisabled: !context.editable || current <= 0,
+        incrementDisabled: !context.editable
+      };
+    });
     context.clearTokensDisabled = !context.editable
       || Object.values(this.actor.system.tokens).every(value => value === 0);
     context.stunDisabled = !context.editable || this.actor.system.tokens.stunned >= 3;
@@ -168,6 +200,23 @@ export class CharacterSheet extends HandlebarsApplicationMixin(
     const current = this.actor.system.tokens.stunned;
     if (current < 3) {
       await this.actor.update({ "system.tokens.stunned": current + 1 });
+    }
+  }
+
+  static async adjustResource(_event, target) {
+    const resource = target.dataset.resource;
+    const delta = Number(target.dataset.delta);
+    if (
+      !RESOURCE_DEFINITIONS.some(definition => definition.name === resource)
+      || ![-1, 1].includes(delta)
+    ) {
+      throw new Error("Invalid character resource adjustment.");
+    }
+
+    const current = this.actor.system[resource].current;
+    const value = Math.max(0, current + delta);
+    if (value !== current) {
+      await this.actor.update({ [`system.${resource}.current`]: value });
     }
   }
 }

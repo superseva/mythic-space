@@ -5,13 +5,21 @@ import * as sass from "sass";
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const outputDirectory = resolve(projectRoot, "dist");
-const filesToCopy = ["system.json", "main.js", "template.json", "src", "templates"];
+const filesToCopy = [
+  "system.json",
+  "main.js",
+  "template.json",
+  "src",
+  "templates/character-sheet.hbs"
+];
 
 await rm(outputDirectory, { recursive: true, force: true });
 await mkdir(outputDirectory, { recursive: true });
 
 for (const file of filesToCopy) {
-  await cp(join(projectRoot, file), join(outputDirectory, file), { recursive: true });
+  const destination = join(outputDirectory, file);
+  await mkdir(dirname(destination), { recursive: true });
+  await cp(join(projectRoot, file), destination, { recursive: true });
 }
 
 const css = sass.compile(join(projectRoot, "styles/character-sheet.scss"), {

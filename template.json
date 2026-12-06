@@ -19,11 +19,20 @@
     },
     "shaken": false,
     "wounded": false,
+    "shields": {
+        "current": 0
+    },
+    "armor": {
+        "current": 0
+    },
     "stress": {
         "current": 0
     },
     "supplies": {
         "current": 5
+    },
+    "mp": {
+        "current": 0
     },
     "tokens": {
         "AccurateMisfire": 0,
