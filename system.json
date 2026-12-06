@@ -13,5 +13,6 @@
     "Actor": {
       "character": {}
     }
-  }
+  },
+  "manifest":"https://github.com/superseva/mythic-space/releases/latest/download/system.json"
 }
