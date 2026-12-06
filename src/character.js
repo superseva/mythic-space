@@ -133,13 +133,10 @@ export class CharacterSheet extends HandlebarsApplicationMixin(
     context.clearTokensDisabled = !context.editable
       || Object.values(this.actor.system.tokens).every(value => value === 0);
     context.stunDisabled = !context.editable || this.actor.system.tokens.stunned >= 3;
-    context.stunCircles = Array.from({ length: 3 }, (_, index) => {
-      const active = index < this.actor.system.tokens.stunned;
-      return {
-        active,
-        disabled: !context.editable || !active
-      };
-    });
+    context.stunCircles = Array.from(
+      { length: this.actor.system.tokens.stunned },
+      () => ({ active: true, disabled: !context.editable })
+    );
     context.tokenRows = Object.entries(TOKEN_LABELS).map(([name, labels]) => {
       const value = this.actor.system.tokens[name];
       return {
@@ -150,14 +147,14 @@ export class CharacterSheet extends HandlebarsApplicationMixin(
         positiveDisabled: !context.editable || value >= 3,
         negativeDisabled: !context.editable || value <= -3,
         polarity: value > 0 ? "positive" : value < 0 ? "negative" : "",
-        circles: Array.from({ length: 3 }, (_, index) => {
-          const active = index < Math.abs(value);
-          return {
-            active,
-            disabled: !context.editable || !active,
+        circles: Array.from(
+          { length: Math.abs(value) },
+          () => ({
+            active: true,
+            disabled: !context.editable,
             spendLabel: value > 0 ? labels.positive : labels.negative
-          };
-        })
+          })
+        )
       };
     });
     return context;

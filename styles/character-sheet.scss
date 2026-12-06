@@ -141,6 +141,8 @@ $negative-button-hover: #721c24;
     gap: 0;
 
     > button.mythic-space-token-dot {
+      position: relative;
+      z-index: 1;
       display: block;
       flex: 0 0 $token-dot-size;
       min-width: 0;
@@ -160,6 +162,7 @@ $negative-button-hover: #721c24;
       cursor: pointer;
 
       &:focus-visible {
+        z-index: 2;
         outline: 2px solid currentColor;
         outline-offset: 2px;
       }
