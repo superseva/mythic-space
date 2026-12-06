@@ -1,0 +1,5 @@
+.mythic-space.sheet.actor.character .window-content {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}

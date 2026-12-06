@@ -4,15 +4,20 @@
   "description": "Unofficial Mythic Space system for Foundry Virtual Tabletop.",
   "version": "0.1.0",
   "compatibility": {
-    "minimum": "14"
+    "minimum": "14",
+    "verified": "14",
+    "maximum": "14"
   },
   "esmodules": [
     "main.js"
+  ],
+  "styles": [
+    "styles/character-sheet.css"
   ],
   "documentTypes": {
     "Actor": {
       "character": {}
     }
   },
-  "manifest":"https://github.com/superseva/mythic-space/releases/latest/download/system.json"
+  "manifest": "https://github.com/superseva/mythic-space/releases/latest/download/system.json"
 }
