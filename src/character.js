@@ -21,6 +21,16 @@ const tokenField = () => new NumberField({
   initial: 0
 });
 
+const TOKEN_LABELS = {
+  AccurateMisfire: { positive: "Accurate", negative: "Misfire" },
+  "DodgeOff-Guard": { positive: "Dodge", negative: "Off-Guard" },
+  EmpoweredWeakened: { positive: "Empowered", negative: "Weakened" },
+  FleetImmobilized: { positive: "Fleet", negative: "Immobilized" },
+  FortifiedVulnerable: { positive: "Fortified", negative: "Vulnerable" },
+  OverwatchJammed: { positive: "Overwatch", negative: "Jammed" },
+  RegenBurn: { positive: "Regen", negative: "Burn" }
+};
+
 export class CharacterData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     return {
@@ -78,16 +88,21 @@ export class CharacterSheet extends HandlebarsApplicationMixin(
     const context = await super._prepareContext(options);
     context.actor = this.actor;
     context.system = this.actor.system;
-    context.tokenRows = Object.entries(this.actor.system.tokens).map(([name, value]) => ({
-      name,
-      value,
-      positiveDisabled: !context.editable || value >= 3,
-      negativeDisabled: !context.editable || value <= -3,
-      polarity: value > 0 ? "positive" : value < 0 ? "negative" : "",
-      circles: Array.from({ length: 3 }, (_, index) => ({
-        active: index < Math.abs(value)
-      }))
-    }));
+    context.tokenRows = Object.entries(TOKEN_LABELS).map(([name, labels]) => {
+      const value = this.actor.system.tokens[name];
+      return {
+        name,
+        positiveLabel: labels.positive,
+        negativeLabel: labels.negative,
+        value,
+        positiveDisabled: !context.editable || value >= 3,
+        negativeDisabled: !context.editable || value <= -3,
+        polarity: value > 0 ? "positive" : value < 0 ? "negative" : "",
+        circles: Array.from({ length: 3 }, (_, index) => ({
+          active: index < Math.abs(value)
+        }))
+      };
+    });
     return context;
   }
 
