@@ -1,0 +1,38 @@
+{
+    "attributes": {
+        "Discipline": {
+            "value": 0,
+            "xp": 0
+        },
+        "Physique": {
+            "value": 0,
+            "xp": 0
+        },
+        "Reflex": {
+            "value": 0,
+            "xp": 0
+        },
+        "Wits": {
+            "value": 0,
+            "xp": 0
+        }
+    },
+    "shaken": false,
+    "wounded": false,
+    "stress": {
+        "current": 0
+    },
+    "supplies": {
+        "current": 5
+    },
+    "tokens": {
+        "AccurateMisfire": 0,
+        "DodgeOff-Guard": 0,
+        "EmpoweredWeakened": 0,
+        "FleetImmobilized": 0,
+        "FortifiedVulnerable": 0,
+        "OverwatchJammed": 0,
+        "RegenBurn": 0,
+        "stunned": 0
+    }
+}

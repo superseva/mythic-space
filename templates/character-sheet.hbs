@@ -1,0 +1,55 @@
+<section class="mythic-space-character-sheet">
+  <header>
+    <h1>
+      <input name="name" type="text" value="{{actor.name}}" aria-label="Character name"
+        {{#unless editable}}disabled{{/unless}}>
+    </h1>
+  </header>
+
+  <fieldset>
+    <legend>Attributes</legend>
+    {{#each system.attributes as |attribute name|}}
+      <div>
+        <label for="attribute-{{name}}-value">{{name}}</label>
+        <input id="attribute-{{name}}-value" name="system.attributes.{{name}}.value"
+          type="number" min="0" step="1" value="{{attribute.value}}"
+          {{#unless ../editable}}disabled{{/unless}}>
+        <label for="attribute-{{name}}-xp">{{name}} XP</label>
+        <input id="attribute-{{name}}-xp" name="system.attributes.{{name}}.xp"
+          type="number" min="0" step="1" value="{{attribute.xp}}"
+          {{#unless ../editable}}disabled{{/unless}}>
+      </div>
+    {{/each}}
+  </fieldset>
+
+  <fieldset>
+    <legend>Condition</legend>
+    <label>
+      <input name="system.shaken" type="checkbox" value="true"
+        {{#if system.shaken}}checked{{/if}} {{#unless editable}}disabled{{/unless}}>
+      Shaken
+    </label>
+    <label>
+      <input name="system.wounded" type="checkbox" value="true"
+        {{#if system.wounded}}checked{{/if}} {{#unless editable}}disabled{{/unless}}>
+      Wounded
+    </label>
+    <label for="stress-current">Stress</label>
+    <input id="stress-current" name="system.stress.current" type="number" min="0" step="1"
+      value="{{system.stress.current}}" {{#unless editable}}disabled{{/unless}}>
+    <label for="supplies-current">Supplies</label>
+    <input id="supplies-current" name="system.supplies.current" type="number" min="0" step="1"
+      value="{{system.supplies.current}}" {{#unless editable}}disabled{{/unless}}>
+  </fieldset>
+
+  <fieldset>
+    <legend>Tokens</legend>
+    {{#each system.tokens as |value token|}}
+      <div>
+        <label for="token-{{token}}">{{token}}</label>
+        <input id="token-{{token}}" name="system.tokens.{{token}}" type="number" min="0" step="1"
+          value="{{value}}" {{#unless ../editable}}disabled{{/unless}}>
+      </div>
+    {{/each}}
+  </fieldset>
+</section>

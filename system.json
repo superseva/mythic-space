@@ -1,0 +1,17 @@
+{
+  "id": "mythic-space",
+  "title": "Mythic Space",
+  "description": "Unofficial Mythic Space system for Foundry Virtual Tabletop.",
+  "version": "0.1.0",
+  "compatibility": {
+    "minimum": "14"
+  },
+  "esmodules": [
+    "main.js"
+  ],
+  "documentTypes": {
+    "Actor": {
+      "character": {}
+    }
+  }
+}
