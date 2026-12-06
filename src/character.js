@@ -105,6 +105,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(
       closeOnSubmit: false
     },
     actions: {
+      rollAttribute: this.rollAttribute,
       adjustToken: this.adjustToken,
       spendToken: this.spendToken,
       clearTokens: this.clearTokens,
@@ -182,6 +183,78 @@ export class CharacterSheet extends HandlebarsApplicationMixin(
       };
     });
     return context;
+  }
+
+  static async rollAttribute(_event, target) {
+    const attribute = target.dataset.attribute;
+    if (!ATTRIBUTE_ORDER.includes(attribute)) {
+      throw new Error("Invalid character attribute roll.");
+    }
+
+    const attributeValue = this.actor.system.attributes[attribute].value;
+    const content = document.createElement("div");
+    const description = document.createElement("p");
+    description.textContent = `Roll 1d20 + ${attribute} + modifier.`;
+    const modifierGroup = document.createElement("div");
+    modifierGroup.classList.add("form-group");
+    const modifierLabel = document.createElement("label");
+    modifierLabel.htmlFor = "mythic-space-roll-modifier";
+    modifierLabel.textContent = "Modifier";
+    const modifierInput = document.createElement("input");
+    modifierInput.id = "mythic-space-roll-modifier";
+    modifierInput.name = "modifier";
+    modifierInput.type = "number";
+    modifierInput.step = "any";
+    modifierInput.defaultValue = "0";
+    modifierInput.value = "0";
+    modifierInput.required = true;
+    modifierGroup.append(modifierLabel, modifierInput);
+    content.append(description, modifierGroup);
+
+    const rollModes = {
+      advantage: { label: "Advantage", dice: "2d20kh" },
+      normal: { label: "Normal Roll", dice: "1d20" },
+      disadvantage: { label: "Disadvantage", dice: "2d20kl" }
+    };
+    const buttons = Object.entries(rollModes).map(([mode, options]) => ({
+      action: mode,
+      label: options.label,
+      default: mode === "normal",
+      callback: (_event, _button, dialog) => {
+        const input = dialog.element.querySelector('input[name="modifier"]');
+        if (!(input instanceof HTMLInputElement)) {
+          throw new Error("The attribute roll modifier input is missing.");
+        }
+        if (!input.reportValidity()) return null;
+
+        const modifier = input.valueAsNumber;
+        if (!Number.isFinite(modifier)) {
+          ui.notifications.warn("Enter a valid roll modifier.");
+          return null;
+        }
+        return { mode, modifier };
+      }
+    }));
+
+    new foundry.applications.api.DialogV2({
+      window: { title: `${attribute} Roll` },
+      content,
+      buttons,
+      submit: async result => {
+        if (!result) return;
+
+        const { dice } = rollModes[result.mode];
+        const roll = new Roll(
+          `${dice} + @attribute + @modifier`,
+          { attribute: attributeValue, modifier: result.modifier }
+        );
+        await roll.evaluate();
+        await roll.toMessage({
+          speaker: ChatMessage.getSpeaker({ actor: this.actor }),
+          flavor: `${this.actor.name} - ${attribute} (${rollModes[result.mode].label})`
+        });
+      }
+    }).render({ force: true });
   }
 
   static async adjustToken(_event, target) {

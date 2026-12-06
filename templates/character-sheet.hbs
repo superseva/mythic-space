@@ -10,12 +10,14 @@
       <div class="mythic-space-attribute-list">
         {{#each attributeRows as |attribute|}}
           <div class="mythic-space-attribute-row">
-            <label class="mythic-space-attribute-name" for="attribute-{{attribute.name}}-value">
+            <button type="button" class="mythic-space-attribute-name" data-action="rollAttribute"
+              data-attribute="{{attribute.name}}" aria-label="Roll {{attribute.name}}">
               {{attribute.name}}
-            </label>
+            </button>
             <input id="attribute-{{attribute.name}}-value" class="mythic-space-attribute-value"
               name="system.attributes.{{attribute.name}}.value" type="number" step="1"
-              value="{{attribute.value}}" {{#unless ../editable}}disabled{{/unless}}>
+              value="{{attribute.value}}" aria-label="{{attribute.name}} value"
+              {{#unless ../editable}}disabled{{/unless}}>
             <label class="mythic-space-attribute-xp-label" for="attribute-{{attribute.name}}-xp">XP</label>
             <input id="attribute-{{attribute.name}}-xp" class="mythic-space-attribute-xp"
               name="system.attributes.{{attribute.name}}.xp" type="number" min="0" step="1"

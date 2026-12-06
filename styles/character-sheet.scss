@@ -1,5 +1,5 @@
 $token-dot-size: 2rem;
-$token-dot-overlap: 1.66rem;
+$token-dot-overlap: 1.33rem;
 $positive-token-color: #3b82f6;
 $negative-token-color: #ef4444;
 $positive-button-color: #2563eb;
@@ -12,6 +12,10 @@ $negative-button-hover: #721c24;
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
+    color-scheme: dark;
+    color: #edf2f7;
+    background-color: #1a202c;
+    background-image: none;
   }
 }
 
@@ -45,6 +49,12 @@ $negative-button-hover: #721c24;
     font-size: 1.2rem;
   }
 
+  input:not([type="checkbox"]) {
+    border-color: #4a5568;
+    background-color: #2d3748;
+    color: #edf2f7;
+  }
+
   .mythic-space-main-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
@@ -69,8 +79,23 @@ $negative-button-hover: #721c24;
 
   .mythic-space-attribute-name {
     grid-area: name;
+    justify-self: start;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
     font-size: 1.2rem;
     font-weight: 700;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 2px;
+    }
   }
 
   .mythic-space-attribute-value {
@@ -244,6 +269,13 @@ $negative-button-hover: #721c24;
     width: 2rem;
     height: 2rem;
     padding: 0;
+    border-color: #4a5568;
+    background-color: #2d3748;
+    color: #edf2f7;
+  }
+
+  .mythic-space-conditions input[type="checkbox"] {
+    accent-color: #63b3ed;
   }
 
   .mythic-space-resource-value {
