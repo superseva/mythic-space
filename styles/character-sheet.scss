@@ -1,4 +1,5 @@
 $token-dot-size: 0.75rem;
+$token-dot-overlap: 0.25rem;
 $positive-token-color: #3b82f6;
 $negative-token-color: #ef4444;
 $positive-button-color: #2563eb;
@@ -139,6 +140,7 @@ $negative-button-hover: #721c24;
     display: flex;
     justify-content: center;
     gap: 0;
+    width: $token-dot-size * 3 - $token-dot-overlap * 2;
 
     > button.mythic-space-token-dot {
       position: relative;
@@ -186,7 +188,7 @@ $negative-button-hover: #721c24;
     }
 
     > button.mythic-space-token-dot + button.mythic-space-token-dot {
-      margin-left: -0.25rem;
+      margin-left: -$token-dot-overlap;
     }
   }
 
