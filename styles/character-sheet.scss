@@ -23,6 +23,13 @@ $negative-token-color: #ef4444;
     gap: 0.5rem;
   }
 
+  .mythic-space-token-special-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.5rem;
+  }
+
   .mythic-space-token-button {
     min-width: 2rem;
     min-height: 2rem;

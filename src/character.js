@@ -56,7 +56,13 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
         FortifiedVulnerable: tokenField(),
         OverwatchJammed: tokenField(),
         RegenBurn: tokenField(),
-        stunned: tokenField()
+        stunned: new NumberField({
+          required: true,
+          integer: true,
+          min: 0,
+          max: 3,
+          initial: 0
+        })
       })
     };
   }
@@ -75,7 +81,9 @@ export class CharacterSheet extends HandlebarsApplicationMixin(
     },
     actions: {
       adjustToken: this.adjustToken,
-      spendToken: this.spendToken
+      spendToken: this.spendToken,
+      clearTokens: this.clearTokens,
+      addStun: this.addStun
     }
   };
 
@@ -89,6 +97,16 @@ export class CharacterSheet extends HandlebarsApplicationMixin(
     const context = await super._prepareContext(options);
     context.actor = this.actor;
     context.system = this.actor.system;
+    context.clearTokensDisabled = !context.editable
+      || Object.values(this.actor.system.tokens).every(value => value === 0);
+    context.stunDisabled = !context.editable || this.actor.system.tokens.stunned >= 3;
+    context.stunCircles = Array.from({ length: 3 }, (_, index) => {
+      const active = index < this.actor.system.tokens.stunned;
+      return {
+        active,
+        disabled: !context.editable || !active
+      };
+    });
     context.tokenRows = Object.entries(TOKEN_LABELS).map(([name, labels]) => {
       const value = this.actor.system.tokens[name];
       return {
@@ -136,6 +154,20 @@ export class CharacterSheet extends HandlebarsApplicationMixin(
     if (current !== 0) {
       const value = current - Math.sign(current);
       await this.actor.update({ [`system.tokens.${token}`]: value });
+    }
+  }
+
+  static async clearTokens() {
+    const updates = Object.fromEntries(
+      Object.keys(this.actor.system.tokens).map(token => [`system.tokens.${token}`, 0])
+    );
+    await this.actor.update(updates);
+  }
+
+  static async addStun() {
+    const current = this.actor.system.tokens.stunned;
+    if (current < 3) {
+      await this.actor.update({ "system.tokens.stunned": current + 1 });
     }
   }
 }

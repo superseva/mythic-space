@@ -64,6 +64,23 @@
             {{#if token.negativeDisabled}}disabled{{/if}}>{{token.negativeLabel}}</button>
         </div>
       {{/each}}
+      <div class="mythic-space-token-special-row">
+        <button type="button" class="mythic-space-token-button" data-action="clearTokens"
+          aria-label="Clear all character tokens" {{#if clearTokensDisabled}}disabled{{/if}}>
+          Clear All Tokens
+        </button>
+        <span class="mythic-space-token-dots" role="group"
+          aria-label="Stun tokens: {{system.tokens.stunned}}">
+          {{#each stunCircles as |circle|}}
+            <button type="button"
+              class="mythic-space-token-dot {{#if circle.active}}is-active negative{{/if}}"
+              data-action="spendToken" data-token="stunned" aria-label="Spend one Stun token"
+              {{#if circle.disabled}}disabled{{/if}}></button>
+          {{/each}}
+        </span>
+        <button type="button" class="mythic-space-token-button" data-action="addStun"
+          aria-label="Add one Stun token" {{#if stunDisabled}}disabled{{/if}}>Stun</button>
+      </div>
     </div>
   </fieldset>
 </section>
