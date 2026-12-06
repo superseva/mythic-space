@@ -10,6 +10,7 @@ Hooks.once("init", () => {
     ...CONFIG.Actor.trackableAttributes,
     character: {
       ...CONFIG.Actor.trackableAttributes.character,
+      bar: [],
       value: ["stress.current", "supplies.current"]
     }
   };
