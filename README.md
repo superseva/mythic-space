@@ -10,3 +10,16 @@ values, and logs when the system is ready.
 
 The sheet template is `templates/character-sheet.hbs`. Its data fields follow
 the structure in `template.json`.
+
+## Build
+
+Install the development dependency and build the distributable system:
+
+```sh
+npm install
+npm run build
+```
+
+The build copies the system files into `dist/` and compiles
+`styles/character-sheet.scss` to `dist/styles/character-sheet.css`. Use `dist/`
+as the system directory in Foundry. The generated folder is ignored by Git.

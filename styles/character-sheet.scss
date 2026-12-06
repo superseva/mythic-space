@@ -1,0 +1,79 @@
+$token-dot-size: 0.75rem;
+$positive-token-color: #3b82f6;
+$negative-token-color: #ef4444;
+
+.mythic-space.sheet.actor.character {
+  .window-content {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+.mythic-space-character-sheet {
+  .mythic-space-token-list {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .mythic-space-token-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .mythic-space-token-button {
+    min-width: 2rem;
+    min-height: 2rem;
+    padding: 0.25rem 0.5rem;
+  }
+
+  .mythic-space-token-dots {
+    display: flex;
+    justify-content: center;
+    gap: 0.35rem;
+
+    > button.mythic-space-token-dot {
+      display: block;
+      flex: 0 0 $token-dot-size;
+      min-width: 0;
+      min-height: 0;
+      width: $token-dot-size;
+      height: $token-dot-size;
+      aspect-ratio: 1;
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      border: 1px solid var(--color-border-light-2, #999);
+      border-radius: 50%;
+      background: transparent;
+      box-shadow: none;
+      appearance: none;
+      line-height: 0;
+      cursor: pointer;
+
+      &:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 2px;
+      }
+
+      &:disabled {
+        cursor: default;
+        opacity: 1;
+      }
+
+      &.is-active {
+        &.positive {
+          border-color: $positive-token-color;
+          background: $positive-token-color;
+        }
+
+        &.negative {
+          border-color: $negative-token-color;
+          background: $negative-token-color;
+        }
+      }
+    }
+  }
+}

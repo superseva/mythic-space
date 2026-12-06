@@ -1,0 +1,11 @@
+{
+  "name": "mythic-space",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  },
+  "devDependencies": {
+    "sass": "^1.108.2"
+  }
+}
