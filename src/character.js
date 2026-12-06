@@ -92,7 +92,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(
   static DEFAULT_OPTIONS = {
     classes: ["mythic-space", "sheet", "actor", "character"],
     tag: "form",
-    position: { width: 760, height: 720 },
+    position: { width: 550, height: 720 },
     window: { resizable: true },
     form: {
       submitOnChange: true,
