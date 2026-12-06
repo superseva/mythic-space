@@ -1,6 +1,10 @@
 $token-dot-size: 0.75rem;
 $positive-token-color: #3b82f6;
 $negative-token-color: #ef4444;
+$positive-button-color: #2563eb;
+$positive-button-hover: #1d4ed8;
+$negative-button-color: #8b1e2d;
+$negative-button-hover: #721c24;
 
 .mythic-space.sheet.actor.character {
   .window-content {
@@ -34,6 +38,28 @@ $negative-token-color: #ef4444;
     min-width: 2rem;
     min-height: 2rem;
     padding: 0.25rem 0.5rem;
+
+    &.positive {
+      border-color: $positive-button-color;
+      background-color: $positive-button-color;
+      color: #fff;
+
+      &:hover:not(:disabled) {
+        border-color: $positive-button-hover;
+        background-color: $positive-button-hover;
+      }
+    }
+
+    &.negative {
+      border-color: $negative-button-color;
+      background-color: $negative-button-color;
+      color: #fff;
+
+      &:hover:not(:disabled) {
+        border-color: $negative-button-hover;
+        background-color: $negative-button-hover;
+      }
+    }
   }
 
   .mythic-space-token-dots {
