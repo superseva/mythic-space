@@ -13,6 +13,14 @@ const counterField = (initial = 0) => new NumberField({
   initial
 });
 
+const tokenField = () => new NumberField({
+  required: true,
+  integer: true,
+  min: -3,
+  max: 3,
+  initial: 0
+});
+
 export class CharacterData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     return {
@@ -31,14 +39,14 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
         current: counterField(5)
       }),
       tokens: new SchemaField({
-        AccurateMisfire: counterField(),
-        "DodgeOff-Guard": counterField(),
-        EmpoweredWeakened: counterField(),
-        FleetImmobilized: counterField(),
-        FortifiedVulnerable: counterField(),
-        OverwatchJammed: counterField(),
-        RegenBurn: counterField(),
-        stunned: counterField()
+        AccurateMisfire: tokenField(),
+        "DodgeOff-Guard": tokenField(),
+        EmpoweredWeakened: tokenField(),
+        FleetImmobilized: tokenField(),
+        FortifiedVulnerable: tokenField(),
+        OverwatchJammed: tokenField(),
+        RegenBurn: tokenField(),
+        stunned: tokenField()
       })
     };
   }
@@ -54,6 +62,9 @@ export class CharacterSheet extends HandlebarsApplicationMixin(
     form: {
       submitOnChange: true,
       closeOnSubmit: false
+    },
+    actions: {
+      adjustToken: this.adjustToken
     }
   };
 
@@ -67,6 +78,30 @@ export class CharacterSheet extends HandlebarsApplicationMixin(
     const context = await super._prepareContext(options);
     context.actor = this.actor;
     context.system = this.actor.system;
+    context.tokenRows = Object.entries(this.actor.system.tokens).map(([name, value]) => ({
+      name,
+      value,
+      positiveDisabled: !context.editable || value >= 3,
+      negativeDisabled: !context.editable || value <= -3,
+      polarity: value > 0 ? "positive" : value < 0 ? "negative" : "",
+      circles: Array.from({ length: 3 }, (_, index) => ({
+        active: index < Math.abs(value)
+      }))
+    }));
     return context;
+  }
+
+  static async adjustToken(_event, target) {
+    const token = target.dataset.token;
+    const delta = Number(target.dataset.delta);
+    if (!Object.hasOwn(this.actor.system.tokens, token) || ![-1, 1].includes(delta)) {
+      throw new Error("Invalid character token adjustment.");
+    }
+
+    const current = this.actor.system.tokens[token];
+    const value = Math.max(-3, Math.min(3, current + delta));
+    if (value !== current) {
+      await this.actor.update({ [`system.tokens.${token}`]: value });
+    }
   }
 }

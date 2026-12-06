@@ -44,12 +44,23 @@
 
   <fieldset>
     <legend>Tokens</legend>
-    {{#each system.tokens as |value token|}}
-      <div>
-        <label for="token-{{token}}">{{token}}</label>
-        <input id="token-{{token}}" name="system.tokens.{{token}}" type="number" min="0" step="1"
-          value="{{value}}" {{#unless ../editable}}disabled{{/unless}}>
-      </div>
-    {{/each}}
+    <div class="mythic-space-token-list">
+      {{#each tokenRows as |token|}}
+        <div class="mythic-space-token-row" role="group" aria-label="{{token.name}}: {{token.value}}">
+          <span class="mythic-space-token-name">{{token.name}}</span>
+          <button type="button" class="mythic-space-token-button" data-action="adjustToken"
+            data-token="{{token.name}}" data-delta="1" aria-label="Increase {{token.name}} (positive)"
+            {{#if token.positiveDisabled}}disabled{{/if}}>+</button>
+          <span class="mythic-space-token-dots" aria-hidden="true">
+            {{#each token.circles as |circle|}}
+              <span class="mythic-space-token-dot {{#if circle.active}}is-active {{token.polarity}}{{/if}}"></span>
+            {{/each}}
+          </span>
+          <button type="button" class="mythic-space-token-button" data-action="adjustToken"
+            data-token="{{token.name}}" data-delta="-1" aria-label="Decrease {{token.name}} (negative)"
+            {{#if token.negativeDisabled}}disabled{{/if}}>-</button>
+        </div>
+      {{/each}}
+    </div>
   </fieldset>
 </section>
