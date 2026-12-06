@@ -74,7 +74,8 @@ export class CharacterSheet extends HandlebarsApplicationMixin(
       closeOnSubmit: false
     },
     actions: {
-      adjustToken: this.adjustToken
+      adjustToken: this.adjustToken,
+      spendToken: this.spendToken
     }
   };
 
@@ -98,9 +99,14 @@ export class CharacterSheet extends HandlebarsApplicationMixin(
         positiveDisabled: !context.editable || value >= 3,
         negativeDisabled: !context.editable || value <= -3,
         polarity: value > 0 ? "positive" : value < 0 ? "negative" : "",
-        circles: Array.from({ length: 3 }, (_, index) => ({
-          active: index < Math.abs(value)
-        }))
+        circles: Array.from({ length: 3 }, (_, index) => {
+          const active = index < Math.abs(value);
+          return {
+            active,
+            disabled: !context.editable || !active,
+            spendLabel: value > 0 ? labels.positive : labels.negative
+          };
+        })
       };
     });
     return context;
@@ -116,6 +122,19 @@ export class CharacterSheet extends HandlebarsApplicationMixin(
     const current = this.actor.system.tokens[token];
     const value = Math.max(-3, Math.min(3, current + delta));
     if (value !== current) {
+      await this.actor.update({ [`system.tokens.${token}`]: value });
+    }
+  }
+
+  static async spendToken(_event, target) {
+    const token = target.dataset.token;
+    if (!Object.hasOwn(this.actor.system.tokens, token)) {
+      throw new Error("Invalid character token.");
+    }
+
+    const current = this.actor.system.tokens[token];
+    if (current !== 0) {
+      const value = current - Math.sign(current);
       await this.actor.update({ [`system.tokens.${token}`]: value });
     }
   }

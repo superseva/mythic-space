@@ -51,9 +51,12 @@
           <button type="button" class="mythic-space-token-button" data-action="adjustToken"
             data-token="{{token.name}}" data-delta="1" aria-label="Increase toward {{token.positiveLabel}}"
             {{#if token.positiveDisabled}}disabled{{/if}}>{{token.positiveLabel}}</button>
-          <span class="mythic-space-token-dots" aria-hidden="true">
+          <span class="mythic-space-token-dots">
             {{#each token.circles as |circle|}}
-              <span class="mythic-space-token-dot {{#if circle.active}}is-active {{token.polarity}}{{/if}}"></span>
+              <button type="button" class="mythic-space-token-dot {{#if circle.active}}is-active {{token.polarity}}{{/if}}"
+                data-action="spendToken" data-token="{{token.name}}"
+                aria-label="Spend one {{circle.spendLabel}} token"
+                {{#if circle.disabled}}disabled{{/if}}></button>
             {{/each}}
           </span>
           <button type="button" class="mythic-space-token-button" data-action="adjustToken"
